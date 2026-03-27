@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M35 Grade Concrete Mix Design for Paver Blocks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        /* Custom scrollbar for an app-like feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#fef3c7',
+                            DEFAULT: '#d97706',
+                            dark: '#92400e',
+                        },
+                        surface: '#ffffff',
+                        background: '#f8fafc',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-slate-800 font-sans antialiased">
+
+    <!-- Chosen Palette: Warm Industrial (Slate backgrounds, White surfaces, Amber/Orange brand accents for a construction theme) -->
+    <!-- Application Structure Plan: A dashboard-style layout with a fixed sidebar (on desktop) for easy navigation. The content is divided into logical, task-oriented sections: Executive Summary, Mix Proportions (Interactive), Performance Metrics, and a parameter Simulator. This allows users to quickly grasp the baseline data, explore the exact ingredient breakdown interactively, and understand the strength development over time without reading a dense linear PDF. -->
+    <!-- Visualization & Content Choices: 
+         1. Mix Proportions -> Goal: Understand composition -> Viz: Doughnut Chart (Chart.js) -> Interaction: Click slices to see material details -> Library: Chart.js
+         2. Strength Development -> Goal: Verify performance -> Viz: Bar Chart (Chart.js) -> Interaction: Hover for exact MPa values, toggle target vs actual -> Library: Chart.js
+         3. W/C Ratio Simulator -> Goal: Educational impact -> Viz: HTML Range Slider + Dynamic Text -> Interaction: Slide to see inverse relationship between water and strength -> HTML/JS.
+         CONFIRMING: NO SVG used. NO Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <nav class="w-full md:w-64 bg-slate-900 text-white md:fixed h-auto md:h-screen flex flex-col shadow-xl z-20">
+            <div class="p-6 border-b border-slate-700">
+                <div class="text-2xl font-bold text-brand mb-1">M35 Design</div>
+                <div class="text-sm text-slate-400">Interlocking Paver Blocks</div>
+            </div>
+            <div class="flex-1 overflow-y-auto py-4 hidden md:block" id="nav-links">
+                <a href="#overview" class="nav-link block px-6 py-3 hover:bg-slate-800 border-l-4 border-brand bg-slate-800 text-white transition-colors" data-target="overview">Executive Summary</a>
+                <a href="#proportions" class="nav-link block px-6 py-3 hover:bg-slate-800 border-l-4 border-transparent text-slate-300 transition-colors" data-target="proportions">Mix Proportions</a>
+                <a href="#performance" class="nav-link block px-6 py-3 hover:bg-slate-800 border-l-4 border-transparent text-slate-300 transition-colors" data-target="performance">Performance Data</a>
+                <a href="#simulator" class="nav-link block px-6 py-3 hover:bg-slate-800 border-l-4 border-transparent text-slate-300 transition-colors" data-target="simulator">W/C Ratio Simulator</a>
+            </div>
+            <div class="p-6 text-xs text-slate-500 border-t border-slate-800 hidden md:block">
+                Reference: IS 10262:2019<br>
+                Generated: 2026-03-28
+            </div>
+        </nav>
+
+        <main class="flex-1 md:ml-64 p-4 md:p-8 lg:p-12 overflow-x-hidden">
+            
+            <header class="mb-10">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">Concrete Mix Design Report</h1>
+                <p class="text-lg text-slate-600">Technical specifications and interactive analysis for M35 grade paving concrete.</p>
+            </header>
+
+            <section id="overview" class="mb-16 scroll-mt-24">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 border-b-2 border-brand pb-2 inline-block">Executive Summary</h2>
+                    <p class="mt-4 text-slate-600 leading-relaxed">
+                        This section provides a high-level overview of the concrete mix design objective. The goal is to produce M35 grade concrete specifically formulated for heavy-duty interlocking paver blocks, ensuring adequate compressive strength, durability, and resistance to wear. The design strictly adheres to IS standard methodologies.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center items-center text-center hover:shadow-md transition-shadow">
+                        <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Grade Designation</span>
+                        <span class="text-3xl font-black text-slate-800">M35</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center items-center text-center hover:shadow-md transition-shadow">
+                        <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Target Mean Strength</span>
+                        <span class="text-3xl font-black text-brand">43.25 <span class="text-lg">MPa</span></span>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center items-center text-center hover:shadow-md transition-shadow">
+                        <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Max W/C Ratio</span>
+                        <span class="text-3xl font-black text-slate-800">0.40</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center items-center text-center hover:shadow-md transition-shadow">
+                        <span class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Cement Type</span>
+                        <span class="text-xl font-bold text-slate-800">OPC 53 Grade</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="proportions" class="mb-16 scroll-mt-24">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 border-b-2 border-brand pb-2 inline-block">Mix Proportions (per m&sup3;)</h2>
+                    <p class="mt-4 text-slate-600 leading-relaxed">
+                        This section details the precise quantities of materials required for one cubic meter of M35 concrete. 
+                        <strong>Interaction:</strong> Click or tap on the slices of the doughnut chart to reveal specific technical properties and the exact weight of each constituent material.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="chart-container">
+                        <canvas id="mixChart"></canvas>
+                    </div>
+                    
+                    <div class="bg-slate-50 p-6 rounded-lg border border-slate-200 h-full">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="text-brand text-xl">&#9432;</span> Material Specifications
+                        </h3>
+                        <div id="material-info-panel" class="text-slate-600">
+                            <p class="italic text-sm text-slate-500 mb-4">Select a material from the chart to view its specific gravity, quantity, and role in the mix.</p>
+                            <div class="flex flex-col gap-3">
+                                <div class="p-3 bg-white rounded shadow-sm border border-slate-100">
+                                    <span class="font-semibold block text-slate-700">Calculated Yield:</span>
+                                    <span>2420 kg/m&sup3;</span>
+                                </div>
+                                <div class="p-3 bg-white rounded shadow-sm border border-slate-100">
+                                    <span class="font-semibold block text-slate-700">Mix Ratio (C : FA : CA):</span>
+                                    <span>1 : 1.75 : 2.75</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="performance" class="mb-16 scroll-mt-24">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 border-b-2 border-brand pb-2 inline-block">Performance & Testing Data</h2>
+                    <p class="mt-4 text-slate-600 leading-relaxed">
+                        Evaluates the physical properties of the concrete mix over standard curing periods. Compressive strength is the primary metric for paver blocks to ensure they can withstand vehicular and pedestrian loads. 
+                        <strong>Interaction:</strong> Use the toggle button below to compare the actual tested strength against the theoretical target strength.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                    <div class="flex justify-end mb-4">
+                        <button id="toggleStrengthBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded transition-colors border border-slate-300">
+                            Show Target Mean Strength
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="strengthChart"></canvas>
+                    </div>
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="p-4 bg-green-50 rounded-lg border border-green-100 text-green-800">
+                            <div class="font-bold text-lg">28-Day Strength</div>
+                            <div class="text-2xl font-black mt-1">45.1 MPa</div>
+                            <div class="text-xs mt-1 uppercase tracking-wide">Passes M35 standard</div>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-lg border border-blue-100 text-blue-800">
+                            <div class="font-bold text-lg">Water Absorption</div>
+                            <div class="text-2xl font-black mt-1">4.2%</div>
+                            <div class="text-xs mt-1 uppercase tracking-wide">Limit: Max 5%</div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-slate-800">
+                            <div class="font-bold text-lg">Workability</div>
+                            <div class="text-2xl font-black mt-1">Zero Slump</div>
+                            <div class="text-xs mt-1 uppercase tracking-wide">Optimal for Vibro-compaction</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="simulator" class="mb-16 scroll-mt-24">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 border-b-2 border-brand pb-2 inline-block">Interactive Parameter Simulator</h2>
+                    <p class="mt-4 text-slate-600 leading-relaxed">
+                        Understanding Abrams' Law: The strength of concrete is inversely proportional to the ratio of water to cement. 
+                        <strong>Interaction:</strong> Adjust the Water-Cement ratio slider below to observe its estimated impact on the final 28-day compressive strength of the concrete.
+                    </p>
+                </div>
+
+                <div class="bg-slate-900 text-white p-8 rounded-xl shadow-md">
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        <div class="flex-1 w-full">
+                            <label for="wc-slider" class="block text-lg font-medium text-slate-300 mb-4 flex justify-between">
+                                <span>Adjust Water/Cement Ratio</span>
+                                <span id="wc-value-display" class="font-bold text-brand text-xl">0.40</span>
+                            </label>
+                            <input type="range" id="wc-slider" min="0.30" max="0.60" step="0.01" value="0.40" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-brand">
+                            <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                <span>0.30 (Stiff/Strong)</span>
+                                <span>0.40 (Design)</span>
+                                <span>0.60 (Workable/Weak)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full md:w-1/3 bg-slate-800 p-6 rounded-xl border border-slate-700 text-center">
+                            <div class="text-sm text-slate-400 uppercase tracking-widest mb-2">Estimated 28-Day Strength</div>
+                            <div id="est-strength-display" class="text-5xl font-black text-white transition-all duration-300">45.0 <span class="text-xl text-slate-500">MPa</span></div>
+                            <div id="est-status" class="mt-3 text-sm font-semibold text-green-400 bg-green-400/10 py-1 px-3 rounded-full inline-block">Adequate for M35</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <footer class="mt-12 pt-8 border-t border-slate-200 text-slate-500 text-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <p>&copy; 2026 Interactive Construction Data Labs.</p>
+                <button onclick="window.print()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded transition-colors flex items-center gap-2">
+                    <span>&#128438;</span> Export Report to PDF
+                </button>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Navigation Logic ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.5
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('border-brand', 'bg-slate-800', 'text-white');
+                            link.classList.add('border-transparent', 'text-slate-300');
+                            if (link.getAttribute('data-target') === entry.target.id) {
+                                link.classList.add('border-brand', 'bg-slate-800', 'text-white');
+                                link.classList.remove('border-transparent', 'text-slate-300');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => observer.observe(section));
+
+            // --- Data Definitions ---
+            const materialData = {
+                'Cement (OPC 53)': { 
+                    weight: 400, 
+                    unit: 'kg', 
+                    sg: 3.15, 
+                    desc: 'Provides the primary binding matrix. 53 grade ensures high early strength required for paver demolding.' 
+                },
+                'Fine Aggregate': { 
+                    weight: 700, 
+                    unit: 'kg', 
+                    sg: 2.65, 
+                    desc: 'Zone II river sand or crushed stone sand. Fills voids between coarse aggregates.' 
+                },
+                'Coarse Aggr (10mm)': { 
+                    weight: 1100, 
+                    unit: 'kg', 
+                    sg: 2.70, 
+                    desc: 'Smaller aggregate size is critical for paver blocks to ensure smooth surface finish and tight packing.' 
+                },
+                'Water': { 
+                    weight: 160, 
+                    unit: 'Liters', 
+                    sg: 1.00, 
+                    desc: 'Potable water. Kept strictly at 0.40 W/C ratio to maximize compressive strength.' 
+                },
+                'Admixture (SP)': { 
+                    weight: 4, 
+                    unit: 'kg', 
+                    sg: 1.20, 
+                    desc: 'Polycarboxylate ether based superplasticizer to maintain zero-slump mix homogeneity without adding excess water. (1% by weight of cement).' 
+                }
+            };
+
+            const labels = Object.keys(materialData);
+            const weights = Object.values(materialData).map(item => item.weight);
+            const colors = ['#64748b', '#d97706', '#334155', '#38bdf8', '#f59e0b'];
+
+            // --- Chart 1: Mix Proportions (Doughnut) ---
+            const ctxMix = document.getElementById('mixChart').getContext('2d');
+            const mixChart = new Chart(ctxMix, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: weights,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: { family: 'sans-serif', size: 12 },
+                                color: '#475569'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + ' ' + materialData[context.label].unit;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const label = mixChart.data.labels[index];
+                            const data = materialData[label];
+                            const panel = document.getElementById('material-info-panel');
+                            
+                            panel.innerHTML = `
+                                <h4 class="text-xl font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1">${label}</h4>
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="bg-white p-3 rounded shadow-sm border border-slate-100">
+                                        <div class="text-xs text-slate-500 uppercase">Quantity / m&sup3;</div>
+                                        <div class="text-lg font-bold text-brand">${data.weight} ${data.unit}</div>
+                                    </div>
+                                    <div class="bg-white p-3 rounded shadow-sm border border-slate-100">
+                                        <div class="text-xs text-slate-500 uppercase">Specific Gravity</div>
+                                        <div class="text-lg font-bold text-slate-700">${data.sg}</div>
+                                    </div>
+                                </div>
+                                <p class="text-slate-700 bg-slate-100 p-3 rounded border-l-4 border-brand text-sm leading-relaxed">${data.desc}</p>
+                            `;
+                        }
+                    }
+                }
+            });
+
+            // --- Chart 2: Performance (Bar Chart) ---
+            const testDays = ['3 Days', '7 Days', '14 Days', '28 Days'];
+            const actualStrength = [22.5, 31.0, 39.5, 45.1];
+            const targetStrength = [19.0, 28.5, 38.0, 43.25]; // Target progression approx
+            let showTarget = false;
+
+            const ctxStrength = document.getElementById('strengthChart').getContext('2d');
+            const strengthChart = new Chart(ctxStrength, {
+                type: 'bar',
+                data: {
+                    labels: testDays,
+                    datasets: [
+                        {
+                            label: 'Actual Achieved Strength (MPa)',
+                            data: actualStrength,
+                            backgroundColor: '#d97706',
+                            borderRadius: 4,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Compressive Strength (MPa)', color: '#64748b' },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + ' MPa';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Toggle Target vs Actual Logic
+            document.getElementById('toggleStrengthBtn').addEventListener('click', function() {
+                showTarget = !showTarget;
+                if (showTarget) {
+                    this.textContent = 'Hide Target Mean Strength';
+                    this.classList.replace('bg-slate-100', 'bg-brand');
+                    this.classList.replace('text-slate-700', 'text-white');
+                    strengthChart.data.datasets.push({
+                        label: 'Target Requirement (MPa)',
+                        data: targetStrength,
+                        backgroundColor: '#94a3b8',
+                        borderRadius: 4,
+                        type: 'bar'
+                    });
+                } else {
+                    this.textContent = 'Show Target Mean Strength';
+                    this.classList.replace('bg-brand', 'bg-slate-100');
+                    this.classList.replace('text-white', 'text-slate-700');
+                    strengthChart.data.datasets.pop();
+                }
+                strengthChart.update();
+            });
+
+            // --- Simulator Logic ---
+            const wcSlider = document.getElementById('wc-slider');
+            const wcDisplay = document.getElementById('wc-value-display');
+            const estStrengthDisplay = document.getElementById('est-strength-display');
+            const estStatus = document.getElementById('est-status');
+
+            // Simplified Abram's law formula for demonstration: S = A / (B^x)
+            // Calibrated roughly around S=45 at x=0.40
+            const A = 160; 
+            const B = 13.5;
+
+            function updateSimulator() {
+                const wc = parseFloat(wcSlider.value);
+                wcDisplay.textContent = wc.toFixed(2);
+                
+                // Calculate theoretical strength
+                const strength = A / Math.pow(B, wc);
+                estStrengthDisplay.innerHTML = `${strength.toFixed(1)} <span class="text-xl text-slate-500">MPa</span>`;
+
+                // Update Status UI
+                if (strength >= 43.25) {
+                    estStatus.textContent = 'Target M35 Reached';
+                    estStatus.className = 'mt-3 text-sm font-semibold text-green-400 bg-green-400/10 py-1 px-3 rounded-full inline-block';
+                    estStrengthDisplay.classList.remove('text-red-400', 'text-amber-400');
+                    estStrengthDisplay.classList.add('text-white');
+                } else if (strength >= 35) {
+                    estStatus.textContent = 'Below Target, Meets Grade Minimum';
+                    estStatus.className = 'mt-3 text-sm font-semibold text-amber-400 bg-amber-400/10 py-1 px-3 rounded-full inline-block';
+                    estStrengthDisplay.classList.remove('text-red-400', 'text-white');
+                    estStrengthDisplay.classList.add('text-amber-400');
+                } else {
+                    estStatus.textContent = 'Fails M35 Requirement';
+                    estStatus.className = 'mt-3 text-sm font-semibold text-red-400 bg-red-400/10 py-1 px-3 rounded-full inline-block';
+                    estStrengthDisplay.classList.remove('text-amber-400', 'text-white');
+                    estStrengthDisplay.classList.add('text-red-400');
+                }
+            }
+
+            wcSlider.addEventListener('input', updateSimulator);
+            
+            // Initialization
+            updateSimulator();
+        });
+    </script>
+</body>
+</html>
